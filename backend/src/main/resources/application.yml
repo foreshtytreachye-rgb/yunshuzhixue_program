@@ -1,0 +1,61 @@
+server:
+  port: 8080
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: yunshu-zhixue
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+    serialization:
+      write-dates-as-timestamps: false
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      # 全站逻辑删除（operation_log / role_permission / system_setting 例外，实体不继承该字段）
+      logic-delete-field: deleteFlag
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    display-request-duration: true
+  default-produces-media-type: application/json
+
+# 业务常量与 JWT 公共配置（密钥仅放在各 profile 中）
+app:
+  jwt:
+    portal:
+      issuer: yunshu-zhixue-portal
+      access-ttl: 2h
+      refresh-ttl: 14d
+    admin:
+      issuer: yunshu-zhixue-admin
+      access-ttl: 2h
+      refresh-ttl: 14d
+  storage:
+    minio:
+      bucket: ${MINIO_BUCKET:yszx}
+
+logging:
+  level:
+    root: INFO
+    com.yunshu.zhixue: DEBUG

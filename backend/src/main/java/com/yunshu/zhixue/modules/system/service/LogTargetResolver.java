@@ -1,0 +1,30 @@
+package com.yunshu.zhixue.modules.system.service;
+
+import com.yunshu.zhixue.modules.system.entity.AdminUser;
+import com.yunshu.zhixue.modules.system.entity.Role;
+import com.yunshu.zhixue.modules.system.mapper.AdminUserMapper;
+import com.yunshu.zhixue.modules.system.mapper.RoleMapper;
+import org.springframework.stereotype.Component;
+
+/** 操作日志 SpEL 辅助：把 id 解析为可读名称。 */
+@Component("logTarget")
+public class LogTargetResolver {
+
+    private final AdminUserMapper adminUserMapper;
+    private final RoleMapper roleMapper;
+
+    public LogTargetResolver(AdminUserMapper adminUserMapper, RoleMapper roleMapper) {
+        this.adminUserMapper = adminUserMapper;
+        this.roleMapper = roleMapper;
+    }
+
+    public String userName(Long id) {
+        AdminUser user = id == null ? null : adminUserMapper.selectById(id);
+        return user == null ? "用户#" + id : user.getUsername();
+    }
+
+    public String roleName(Long id) {
+        Role role = id == null ? null : roleMapper.selectById(id);
+        return role == null ? "角色#" + id : role.getName();
+    }
+}

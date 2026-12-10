@@ -1,0 +1,270 @@
+:root {
+  --ys-primary: #6366f1;
+  --ys-primary-soft: #eef2ff;
+  --ys-text: #1f2937;
+  --ys-text-2: #475569;
+  --ys-text-3: #94a3b8;
+  --ys-bg: #f7f8fc;
+  --ys-border: #e5e7eb;
+  --ys-radius: 12px;
+  --ys-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  color: var(--ys-text);
+  background: var(--ys-bg);
+}
+
+a {
+  color: var(--ys-primary);
+  text-decoration: none;
+}
+
+.container {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.portal-shell {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+.p-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--ys-border);
+}
+
+.p-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  gap: 24px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ys-text);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.brand-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+
+.brand-mark {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--ys-primary);
+  color: #fff;
+  font-size: 13px;
+}
+
+.p-links {
+  display: flex;
+  gap: 22px;
+  flex: 1;
+  justify-content: center;
+}
+
+.p-links a {
+  color: var(--ys-text-2);
+  font-size: 14px;
+}
+
+.p-links a.router-link-active {
+  color: var(--ys-primary);
+  font-weight: 600;
+}
+
+.p-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.text-link {
+  font-size: 14px;
+  color: var(--ys-text-2);
+}
+
+.p-main {
+  flex: 1;
+}
+
+.p-footer {
+  border-top: 1px solid var(--ys-border);
+  background: #fff;
+  padding: 20px 0;
+  color: var(--ys-text-3);
+  font-size: 13px;
+}
+
+.p-footer .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-entry {
+  color: var(--ys-text-3);
+}
+
+.hero {
+  padding: 88px 0 56px;
+  background: radial-gradient(circle at 20% 20%, #eef2ff 0%, transparent 45%),
+    radial-gradient(circle at 80% 0%, #f5f3ff 0%, transparent 40%);
+}
+
+.hero-eyebrow {
+  color: var(--ys-primary);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.hero h1 {
+  margin: 12px 0;
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.18;
+}
+
+.hero-lead {
+  max-width: 560px;
+  color: var(--ys-text-2);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  padding: 40px 0 64px;
+}
+
+.feature-card {
+  background: #fff;
+  border: 1px solid var(--ys-border);
+  border-radius: var(--ys-radius);
+  padding: 22px;
+  box-shadow: var(--ys-shadow);
+}
+
+.feature-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.feature-card p {
+  margin: 0 0 12px;
+  color: var(--ys-text-2);
+  font-size: 13px;
+  line-height: 1.7;
+  min-height: 44px;
+}
+
+.page-placeholder {
+  width: min(1180px, calc(100% - 48px));
+  margin: 40px auto 64px;
+  background: #fff;
+  border: 1px solid var(--ys-border);
+  border-radius: var(--ys-radius);
+  padding: 32px;
+}
+
+.page-placeholder h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.page-placeholder > p {
+  margin: 0 0 24px;
+  color: var(--ys-text-2);
+}
+
+.auth-page {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  background: radial-gradient(circle at 15% 15%, #eef2ff 0%, transparent 40%),
+    radial-gradient(circle at 85% 85%, #f5f3ff 0%, transparent 40%);
+}
+
+.auth-card {
+  width: min(420px, 100%);
+  border-radius: 16px;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.auth-card h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.auth-sub {
+  margin: 6px 0 22px;
+  color: var(--ys-text-3);
+  font-size: 13px;
+}
+
+.auth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.auth-submit {
+  width: 100%;
+}
+
+.auth-foot {
+  margin-top: 18px;
+  text-align: center;
+  color: var(--ys-text-2);
+  font-size: 13px;
+}

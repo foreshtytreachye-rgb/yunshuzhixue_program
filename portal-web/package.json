@@ -1,0 +1,28 @@
+{
+  "name": "yunshu-portal-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "gen:types": "openapi-typescript http://127.0.0.1:8080/v3/api-docs/portal -o src/types/generated/api.d.ts"
+  },
+  "dependencies": {
+    "axios": "^1.7.5",
+    "echarts": "^5.5.1",
+    "element-plus": "^2.8.1",
+    "pinia": "^2.2.2",
+    "vue": "^3.4.38",
+    "vue-router": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.15",
+    "@vitejs/plugin-vue": "^5.1.2",
+    "openapi-typescript": "^7.4.0",
+    "typescript": "~5.5.4",
+    "vite": "^5.4.2",
+    "vue-tsc": "^2.0.29"
+  }
+}
