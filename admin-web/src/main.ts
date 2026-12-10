@@ -3,7 +3,9 @@ import { createPinia } from 'pinia'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 import {
+  ArrowDown,
   ArrowRight,
+  ArrowUp,
   Check,
   CircleCheck,
   CircleClose,
@@ -34,7 +36,7 @@ import { permission } from './directives/permission'
 import './styles/index.css'
 
 const icons = {
-  ArrowRight, Check, CircleCheck, CircleClose, Close, Delete, Download, Edit,
+  ArrowDown, ArrowRight, ArrowUp, Check, CircleCheck, CircleClose, Close, Delete, Download, Edit,
   House, Key, Lock, Management, Plus, QuestionFilled, RefreshLeft, RefreshRight,
   Right, Search, SwitchButton, Upload, UploadFilled, User, VideoPlay, View
 }

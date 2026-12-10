@@ -1,5 +1,7 @@
 package com.yunshu.zhixue.modules.system.service;
 
+import com.yunshu.zhixue.modules.subject.mapper.StageMapper;
+import com.yunshu.zhixue.modules.subject.mapper.SubjectMapper;
 import com.yunshu.zhixue.modules.system.entity.AdminUser;
 import com.yunshu.zhixue.modules.system.entity.Role;
 import com.yunshu.zhixue.modules.system.mapper.AdminUserMapper;
@@ -12,10 +14,17 @@ public class LogTargetResolver {
 
     private final AdminUserMapper adminUserMapper;
     private final RoleMapper roleMapper;
+    private final SubjectMapper subjectMapper;
+    private final StageMapper stageMapper;
 
-    public LogTargetResolver(AdminUserMapper adminUserMapper, RoleMapper roleMapper) {
+    public LogTargetResolver(AdminUserMapper adminUserMapper,
+                             RoleMapper roleMapper,
+                             SubjectMapper subjectMapper,
+                             StageMapper stageMapper) {
         this.adminUserMapper = adminUserMapper;
         this.roleMapper = roleMapper;
+        this.subjectMapper = subjectMapper;
+        this.stageMapper = stageMapper;
     }
 
     public String userName(Long id) {
@@ -26,5 +35,17 @@ public class LogTargetResolver {
     public String roleName(Long id) {
         Role role = id == null ? null : roleMapper.selectById(id);
         return role == null ? "角色#" + id : role.getName();
+    }
+
+    public String subjectName(Long id) {
+        String name = id == null ? null : subjectMapper.selectNameIncludingDeleted(id);
+        return name == null ? "学科#" + id : name;
+    }
+
+    public String stageName(Long subjectId, Long id) {
+        String name = subjectId == null || id == null
+                ? null
+                : stageMapper.selectNameIncludingDeleted(subjectId, id);
+        return name == null ? "阶段#" + id : name;
     }
 }
