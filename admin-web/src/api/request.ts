@@ -1,6 +1,6 @@
 import axios, { type AxiosError, type AxiosRequestConfig } from 'axios'
 import { ElMessage } from 'element-plus'
-import type { ApiResponse, FieldErrorItem } from '@/types/api'
+import type { ApiResponse, FieldErrorItem, FileErrorItem } from '@/types/api'
 import { clearTokens, getAccessToken, getRefreshToken, setTokens, type TokenPair } from '@/utils/token'
 import { AUTH_BYPASS } from '@/config/auth'
 
@@ -17,7 +17,8 @@ export class ApiError extends Error {
   constructor(
     public readonly code: number,
     message: string,
-    public readonly fieldErrors: FieldErrorItem[] = []
+    public readonly fieldErrors: FieldErrorItem[] = [],
+    public readonly fileErrors: FileErrorItem[] = []
   ) {
     super(message)
     this.name = 'ApiError'
@@ -70,7 +71,7 @@ instance.interceptors.response.use(
       if (!response.config.silent) {
         ElMessage.error(body.message)
       }
-      return Promise.reject(new ApiError(body.code, body.message, body.fieldErrors ?? []))
+      return Promise.reject(new ApiError(body.code, body.message, body.fieldErrors ?? [], body.fileErrors ?? []))
     }
     return body.data as never
   },
@@ -104,7 +105,7 @@ instance.interceptors.response.use(
     if (!error.config?.silent) {
       ElMessage.error(message)
     }
-    return Promise.reject(new ApiError(body?.code ?? -1, message, body?.fieldErrors ?? []))
+    return Promise.reject(new ApiError(body?.code ?? -1, message, body?.fieldErrors ?? [], body?.fileErrors ?? []))
   }
 )
 
