@@ -130,6 +130,12 @@ function subjectName(id: number): string {
   return subjectOptions.value.find((item) => item.id === id)?.name ?? `学科#${id}`
 }
 
+/** 课程外链：优先用课程链接，缺失时按 BV 号生成 B 站地址。 */
+function courseUrl(course: { link: string | null; bvid: string | null }): string {
+  if (course.link) return course.link
+  return course.bvid ? `https://www.bilibili.com/video/${course.bvid}` : ''
+}
+
 /* ---------------- 新增 / 编辑 ---------------- */
 
 const formVisible = ref(false)
@@ -447,7 +453,15 @@ onMounted(() => {
         </el-table-column>
         <el-table-column label="课程名称" min-width="240">
           <template #default="{ row }">
-            <div class="course-name" :title="row.name">{{ row.name }}</div>
+            <a
+              v-if="courseUrl(row as CourseItem)"
+              class="course-name course-link"
+              :href="courseUrl(row as CourseItem)"
+              target="_blank"
+              rel="noopener noreferrer"
+              :title="`打开课程：${row.name}`"
+            >{{ row.name }}</a>
+            <div v-else class="course-name" :title="row.name">{{ row.name }}</div>
             <div class="course-meta">
               来自 {{ row.source === 1 ? 'B 站' : '外部课程' }} · 创建于 {{ formatDate(row.createdAt) }}
             </div>
@@ -715,6 +729,18 @@ onMounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.course-link {
+  display: inline-block;
+  max-width: 100%;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.course-link:hover {
+  color: var(--ys-primary);
+  text-decoration: underline;
 }
 
 .course-meta {

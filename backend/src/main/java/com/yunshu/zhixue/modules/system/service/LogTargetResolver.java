@@ -1,6 +1,8 @@
 package com.yunshu.zhixue.modules.system.service;
 
 import com.yunshu.zhixue.modules.course.mapper.CourseMapper;
+import com.yunshu.zhixue.modules.interviewbank.mapper.InterviewQuestionMapper;
+import com.yunshu.zhixue.modules.question.mapper.QuestionMapper;
 import com.yunshu.zhixue.modules.route.mapper.LearningRouteMapper;
 import com.yunshu.zhixue.modules.subject.mapper.StageMapper;
 import com.yunshu.zhixue.modules.subject.mapper.SubjectMapper;
@@ -20,19 +22,25 @@ public class LogTargetResolver {
     private final StageMapper stageMapper;
     private final CourseMapper courseMapper;
     private final LearningRouteMapper learningRouteMapper;
+    private final QuestionMapper questionMapper;
+    private final InterviewQuestionMapper interviewQuestionMapper;
 
     public LogTargetResolver(AdminUserMapper adminUserMapper,
                              RoleMapper roleMapper,
                              SubjectMapper subjectMapper,
                              StageMapper stageMapper,
                              CourseMapper courseMapper,
-                             LearningRouteMapper learningRouteMapper) {
+                             LearningRouteMapper learningRouteMapper,
+                             QuestionMapper questionMapper,
+                             InterviewQuestionMapper interviewQuestionMapper) {
         this.adminUserMapper = adminUserMapper;
         this.roleMapper = roleMapper;
         this.subjectMapper = subjectMapper;
         this.stageMapper = stageMapper;
         this.courseMapper = courseMapper;
         this.learningRouteMapper = learningRouteMapper;
+        this.questionMapper = questionMapper;
+        this.interviewQuestionMapper = interviewQuestionMapper;
     }
 
     public String userName(Long id) {
@@ -65,5 +73,34 @@ public class LogTargetResolver {
     public String routeName(Long id) {
         String name = id == null ? null : learningRouteMapper.selectNameIncludingDeleted(id);
         return name == null ? "学习路线#" + id : name;
+    }
+
+    public String questionName(Long id) {
+        String content = id == null ? null : questionMapper.selectContentIncludingDeleted(id);
+        return content == null ? "题目#" + id : truncate(content);
+    }
+
+    public String questionText(String content) {
+        if (content == null || content.isBlank()) {
+            return "题目";
+        }
+        return truncate(content.trim());
+    }
+
+    public String interviewQuestionName(Long id) {
+        String content = id == null ? null : interviewQuestionMapper.selectContentIncludingDeleted(id);
+        return content == null ? "面试题#" + id : truncate(content);
+    }
+
+    public String interviewQuestionText(String content) {
+        if (content == null || content.isBlank()) {
+            return "面试题";
+        }
+        return truncate(content.trim());
+    }
+
+    private String truncate(String value) {
+        String singleLine = value.replaceAll("\\s+", " ").trim();
+        return singleLine.length() > 80 ? singleLine.substring(0, 80) + "…" : singleLine;
     }
 }
