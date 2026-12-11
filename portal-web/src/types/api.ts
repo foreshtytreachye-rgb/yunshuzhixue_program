@@ -33,3 +33,32 @@ export interface PortalSiteSettings {
   logoUrl: string | null
   defaultAvatar: string | null
 }
+
+/** 学员端首页平台数据（P-H01） */
+export interface PortalPlatformStats {
+  studentCount: number
+  questionCount: number
+  interviewCount: number
+  goodRate: number
+}
+
+/** 学员端热门阶段（P-H02） */
+export interface PortalHotStage {
+  stageId: number
+  subjectId: number
+  subjectName: string
+  stageName: string
+  questionCount: number
+}
+
+/** 学员端学习概览（P-H03，仅登录用户） */
+export interface PortalLearningOverview {
+  learningStats: {
+    consecutiveDays: number
+    accuracyRate: number
+    totalPracticeCount: number
+  }
+  weekTrend: Array<{ date: string; count: number }>
+  todayCount: number
+  guideFinished: boolean
+}
