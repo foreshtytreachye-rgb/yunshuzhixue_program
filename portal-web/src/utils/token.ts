@@ -16,10 +16,20 @@ function preferredStorage(): Storage {
   return localStorage
 }
 
-export function setTokens(tokens: TokenPair, remember = true): void {
-  clearTokens()
-  const storage = remember ? localStorage : sessionStorage
-  storage.setItem(REMEMBER_KEY, remember ? '1' : '0')
+/**
+ * 写入双令牌。
+ * remember 缺省时沿用当前存储位置（静默续期不改变「记住我」的选择）。
+ */
+export function setTokens(tokens: TokenPair, remember?: boolean): void {
+  if (remember !== undefined) {
+    clearTokens()
+    const storage = remember ? localStorage : sessionStorage
+    storage.setItem(REMEMBER_KEY, remember ? '1' : '0')
+    storage.setItem(ACCESS_KEY, tokens.accessToken)
+    storage.setItem(REFRESH_KEY, tokens.refreshToken)
+    return
+  }
+  const storage = preferredStorage()
   storage.setItem(ACCESS_KEY, tokens.accessToken)
   storage.setItem(REFRESH_KEY, tokens.refreshToken)
 }

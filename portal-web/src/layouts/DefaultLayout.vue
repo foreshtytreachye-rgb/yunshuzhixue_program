@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import AppIcon from '@/components/AppIcon.vue'
-import { mockStudent } from '@/mock/user'
 import { useSiteStore } from '@/store/site'
 import { useUserStore } from '@/store/user'
 
@@ -24,8 +23,10 @@ watch(
   }
 )
 
+const avatarSource = computed(() => (user.isLoggedIn ? user.avatarUrl || site.defaultAvatar : ''))
+
 watch(
-  () => site.defaultAvatar,
+  () => avatarSource.value,
   () => {
     avatarFailed.value = false
   }
@@ -41,8 +42,9 @@ const activeMenu = computed(() => {
 })
 
 const showHomeCta = computed(() => route.name === 'home')
-const displayName = computed(() => (user.isLoggedIn ? mockStudent.nickname : ''))
+const displayName = computed(() => (user.isLoggedIn ? user.displayName : ''))
 const avatarChar = computed(() => displayName.value.trim().slice(0, 1) || '学')
+const studyDays = computed(() => user.studyDays)
 
 function toggleMenu(): void {
   menuOpen.value = !menuOpen.value
@@ -123,8 +125,8 @@ onBeforeUnmount(() => {
               @click.stop="toggleMenu"
             >
               <img
-                v-if="site.defaultAvatar && !avatarFailed"
-                :src="site.defaultAvatar"
+                v-if="avatarSource && !avatarFailed"
+                :src="avatarSource"
                 alt=""
                 class="avatar"
                 @error="avatarFailed = true"
@@ -136,7 +138,8 @@ onBeforeUnmount(() => {
             <div class="user-drop" role="menu">
               <div class="who">
                 <b>{{ displayName }}</b>
-                <span>学员 · 已连续学习 {{ mockStudent.studyDays }} 天</span>
+                <span v-if="studyDays > 0">学员 · 累计学习 {{ studyDays }} 天</span>
+                <span v-else>学员</span>
               </div>
               <router-link to="/profile" @click="closeMenu">
                 <AppIcon name="user" :size="16" /> 个人中心

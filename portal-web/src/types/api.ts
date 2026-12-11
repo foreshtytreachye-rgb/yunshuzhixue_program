@@ -34,6 +34,36 @@ export interface PortalSiteSettings {
   defaultAvatar: string | null
 }
 
+/** 学员端个人资料（P-M01） */
+export interface PortalProfile {
+  id: number
+  nickname: string
+  mobile: string
+  email: string | null
+  gender: number
+  preferredSubjectId: number | null
+  avatar: string | null
+  guideFinished: boolean
+  stats: {
+    practiceCount: number
+    interviewCount: number
+    wrongQuestionCount: number
+  }
+  study: {
+    totalDays: number
+    accuracyRate: number
+  }
+}
+
+/** 学员端修改资料（P-M02） */
+export interface PortalProfileUpdateRequest {
+  nickname?: string
+  email?: string
+  gender?: number
+  preferredSubjectId?: number
+  avatar?: string
+}
+
 /** 学员端首页平台数据（P-H01） */
 export interface PortalPlatformStats {
   studentCount: number

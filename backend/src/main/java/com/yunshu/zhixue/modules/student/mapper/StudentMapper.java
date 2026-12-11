@@ -17,6 +17,30 @@ import java.util.List;
 @Mapper
 public interface StudentMapper extends BaseMapper<Student> {
 
+    /** 注册查重：唯一键含已删除占位，故不限制 delete_flag。 */
+    @Select("SELECT COUNT(*) FROM student WHERE mobile = #{mobile}")
+    long countByMobileAny(@Param("mobile") String mobile);
+
+    @Select("SELECT * FROM student WHERE delete_flag = 0 AND mobile = #{mobile} LIMIT 1")
+    Student selectByMobile(@Param("mobile") String mobile);
+
+    /** 密码登录：手机号或邮箱命中，最多取 2 条用于识别异常重复。 */
+    @Select("""
+            SELECT * FROM student
+             WHERE delete_flag = 0
+               AND (mobile = #{account} OR email = #{account})
+             LIMIT 2
+            """)
+    List<Student> selectByAccount(@Param("account") String account);
+
+    /** 资料保存前的邮箱查重：唯一键含已删除占位，排除当前学员。 */
+    @Select("SELECT COUNT(*) FROM student WHERE email = #{email} AND id <> #{id}")
+    long countByEmailAnyExcludingId(@Param("email") String email, @Param("id") Long id);
+
+    /** 个人中心「待复习错题」数（D4-23 增补：与原型文案一致）。 */
+    @Select("SELECT COUNT(*) FROM wrong_question WHERE student_id = #{studentId} AND status = 1 AND delete_flag = 0")
+    long countPendingWrongQuestions(@Param("studentId") Long studentId);
+
     /** A-U01 列表：昵称或手机号模糊匹配，固定按注册时间倒序。 */
     @Select("""
             <script>

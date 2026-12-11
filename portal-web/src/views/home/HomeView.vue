@@ -39,9 +39,10 @@ const GUIDE_KEY = 'yszx_portal_guide_finished'
 const DIRECTION_KEY = 'yszx_portal_preferred_direction'
 const showGuide = ref(false)
 const avatarFailed = ref(false)
+const userAvatar = computed(() => user.avatarUrl || site.defaultAvatar)
 
 watch(
-  () => site.defaultAvatar,
+  () => userAvatar.value,
   () => {
     avatarFailed.value = false
   }
@@ -273,8 +274,8 @@ onBeforeUnmount(() => {
             </div>
             <div class="mi-bubble me">
               <img
-                v-if="site.defaultAvatar && !avatarFailed"
-                :src="site.defaultAvatar"
+                v-if="userAvatar && !avatarFailed"
+                :src="userAvatar"
                 alt=""
                 class="av"
                 @error="avatarFailed = true"
@@ -509,8 +510,8 @@ onBeforeUnmount(() => {
           </div>
           <div class="demo-msg me">
             <img
-              v-if="site.defaultAvatar && !avatarFailed"
-              :src="site.defaultAvatar"
+              v-if="userAvatar && !avatarFailed"
+              :src="userAvatar"
               alt=""
               class="av"
               @error="avatarFailed = true"
