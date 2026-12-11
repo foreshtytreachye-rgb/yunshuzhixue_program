@@ -123,8 +123,8 @@ export const http = {
   put<T>(url: string, data?: unknown): Promise<T> {
     return request<T>({ method: 'PUT', url, data })
   },
-  delete<T>(url: string, params?: Record<string, unknown>): Promise<T> {
-    return request<T>({ method: 'DELETE', url, params })
+  delete<T>(url: string, params?: Record<string, unknown>, data?: unknown): Promise<T> {
+    return request<T>({ method: 'DELETE', url, params, data })
   }
 }
 
