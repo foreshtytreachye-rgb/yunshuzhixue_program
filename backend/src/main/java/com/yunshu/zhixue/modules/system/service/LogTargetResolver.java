@@ -1,6 +1,7 @@
 package com.yunshu.zhixue.modules.system.service;
 
 import com.yunshu.zhixue.modules.course.mapper.CourseMapper;
+import com.yunshu.zhixue.modules.route.mapper.LearningRouteMapper;
 import com.yunshu.zhixue.modules.subject.mapper.StageMapper;
 import com.yunshu.zhixue.modules.subject.mapper.SubjectMapper;
 import com.yunshu.zhixue.modules.system.entity.AdminUser;
@@ -18,17 +19,20 @@ public class LogTargetResolver {
     private final SubjectMapper subjectMapper;
     private final StageMapper stageMapper;
     private final CourseMapper courseMapper;
+    private final LearningRouteMapper learningRouteMapper;
 
     public LogTargetResolver(AdminUserMapper adminUserMapper,
                              RoleMapper roleMapper,
                              SubjectMapper subjectMapper,
                              StageMapper stageMapper,
-                             CourseMapper courseMapper) {
+                             CourseMapper courseMapper,
+                             LearningRouteMapper learningRouteMapper) {
         this.adminUserMapper = adminUserMapper;
         this.roleMapper = roleMapper;
         this.subjectMapper = subjectMapper;
         this.stageMapper = stageMapper;
         this.courseMapper = courseMapper;
+        this.learningRouteMapper = learningRouteMapper;
     }
 
     public String userName(Long id) {
@@ -56,5 +60,10 @@ public class LogTargetResolver {
     public String courseName(Long id) {
         String name = id == null ? null : courseMapper.selectNameIncludingDeleted(id);
         return name == null ? "课程#" + id : name;
+    }
+
+    public String routeName(Long id) {
+        String name = id == null ? null : learningRouteMapper.selectNameIncludingDeleted(id);
+        return name == null ? "学习路线#" + id : name;
     }
 }

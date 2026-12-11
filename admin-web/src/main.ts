@@ -4,6 +4,7 @@ import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowRight,
   ArrowUp,
   Check,
@@ -36,7 +37,7 @@ import { permission } from './directives/permission'
 import './styles/index.css'
 
 const icons = {
-  ArrowDown, ArrowRight, ArrowUp, Check, CircleCheck, CircleClose, Close, Delete, Download, Edit,
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, CircleCheck, CircleClose, Close, Delete, Download, Edit,
   House, Key, Lock, Management, Plus, QuestionFilled, RefreshLeft, RefreshRight,
   Right, Search, SwitchButton, Upload, UploadFilled, User, VideoPlay, View
 }
