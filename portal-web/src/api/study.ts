@@ -8,7 +8,10 @@ import type {
   PortalQuestionDetail,
   PortalQuestionListItem,
   PortalStage,
-  PortalSubject
+  PortalSubject,
+  PortalWrongBookListItem,
+  PortalWrongBookQuery,
+  PortalWrongBookStats
 } from '@/types/api'
 
 /** P-B01 学科列表（公开）。 */
@@ -64,6 +67,33 @@ export function submitPortalPractice(
     { answers, mode },
     { timeout: 60000 }
   )
+}
+
+/** P-W01 错题统计（含 Top3）。 */
+export function getWrongBookStats(): Promise<PortalWrongBookStats> {
+  return http.get<PortalWrongBookStats>('/wrong-questions/stats')
+}
+
+/** P-W02 错题分页列表。 */
+export function getWrongBookList(
+  query: PortalWrongBookQuery
+): Promise<PageResult<PortalWrongBookListItem>> {
+  return http.get<PageResult<PortalWrongBookListItem>>('/wrong-questions', { ...query })
+}
+
+/** P-W03 勾选错题重做：响应与 P-P01 同构。 */
+export function redoWrongQuestions(ids: number[]): Promise<PortalPracticeStartResponse> {
+  return http.post<PortalPracticeStartResponse>('/wrong-questions/redo-start', { ids })
+}
+
+/** P-W04 标记已掌握（仅待复习项）；silent 用于批量操作避免逐条弹错。 */
+export function markWrongQuestionMastered(id: number, silent = false): Promise<void> {
+  return http.post<void>(`/wrong-questions/${id}/mastered`, undefined, { silent })
+}
+
+/** P-W05 移除错题（逻辑删除，不删除题目）；silent 用于批量操作避免逐条弹错。 */
+export function removeWrongQuestion(id: number, silent = false): Promise<void> {
+  return http.delete<void>(`/wrong-questions/${id}`, undefined, { silent })
 }
 
 export type { PortalPracticeQuestion }

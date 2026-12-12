@@ -17,6 +17,8 @@ import com.yunshu.zhixue.modules.question.dto.PortalQuestionStatRow;
 import com.yunshu.zhixue.modules.question.dto.PortalStageResponse;
 import com.yunshu.zhixue.modules.question.dto.PortalSubjectResponse;
 import com.yunshu.zhixue.modules.question.dto.PortalSubjectRow;
+import com.yunshu.zhixue.modules.question.dto.PortalWrongBookQuestionRow;
+import com.yunshu.zhixue.modules.question.dto.PortalWrongBookQuestionView;
 import com.yunshu.zhixue.modules.question.entity.QuestionOption;
 import com.yunshu.zhixue.modules.question.mapper.QuestionMapper;
 import com.yunshu.zhixue.modules.question.mapper.QuestionOptionMapper;
@@ -187,6 +189,29 @@ public class PortalQuestionService {
                     row.getSubjectName(), row.getStageName(), row.getTags()));
         }
         return questions;
+    }
+
+    /* ---------------- P-W02 错题本题目视图 ---------------- */
+
+    /**
+     * 错题本历史资产：包含已下架/逻辑删除题目，不按 status / delete_flag 过滤（03 A7）。
+     */
+    public List<PortalWrongBookQuestionView> wrongBookQuestions(List<Long> questionIds) {
+        if (questionIds == null || questionIds.isEmpty()) {
+            return List.of();
+        }
+        List<PortalWrongBookQuestionRow> rows = questionMapper.selectPortalWrongBookQuestions(questionIds);
+        Map<Long, List<QuestionOption>> options = optionsByQuestion(
+                rows.stream().map(PortalWrongBookQuestionRow::getId).toList());
+        return rows.stream()
+                .map(row -> new PortalWrongBookQuestionView(
+                        row.getId(), row.getType(), row.getDifficulty(), row.getContent(),
+                        row.getSubjectId(), row.getSubjectName(), row.getStageId(), row.getStageName(),
+                        optionViews(options.getOrDefault(row.getId(), List.of())),
+                        resolveAnswer(row.getType(), row.getAnswer(),
+                                options.getOrDefault(row.getId(), List.of())),
+                        trimToNull(row.getAnalysis())))
+                .toList();
     }
 
     /* ---------------- P-P02 判分取数 ---------------- */

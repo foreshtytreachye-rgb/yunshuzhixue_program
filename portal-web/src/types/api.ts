@@ -259,3 +259,52 @@ export interface PortalPracticeResult {
 export interface PortalPracticeSubmitResponse {
   results: PortalPracticeResult[]
 }
+
+/** 高频错题 Top3（P-W01，D4-28 增补 id） */
+export interface PortalWrongBookTopItem {
+  id: number
+  questionId: number
+  content: string
+  errorCount: number
+}
+
+/** 错题统计（P-W01） */
+export interface PortalWrongBookStats {
+  total: number
+  toReviewCount: number
+  masteredCount: number
+  masteryRate: number
+  top3: PortalWrongBookTopItem[]
+}
+
+/** 错题列表项（P-W02，D4-28 增补学科/阶段/难度） */
+export interface PortalWrongBookListItem {
+  id: number
+  questionId: number
+  type: number | null
+  difficulty: number | null
+  content: string
+  subjectId: number | null
+  subjectName: string | null
+  stageId: number | null
+  stageName: string | null
+  options: PortalQuestionOption[]
+  correctAnswer: string | null
+  userAnswer: string | null
+  analysis: string | null
+  errorCount: number
+  correctedCount: number
+  status: number
+  lastWrongAt: string | null
+}
+
+/** 错题列表筛选（P-W02） */
+export interface PortalWrongBookQuery {
+  status?: number
+  type?: number
+  days?: number
+  subjectId?: number
+  sort?: 'recent' | 'count'
+  page?: number
+  pageSize?: number
+}

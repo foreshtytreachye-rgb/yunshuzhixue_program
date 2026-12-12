@@ -8,6 +8,7 @@ import com.yunshu.zhixue.modules.question.dto.PortalQuestionRow;
 import com.yunshu.zhixue.modules.question.dto.PortalQuestionStatRow;
 import com.yunshu.zhixue.modules.question.dto.PortalStageRow;
 import com.yunshu.zhixue.modules.question.dto.PortalSubjectRow;
+import com.yunshu.zhixue.modules.question.dto.PortalWrongBookQuestionRow;
 import com.yunshu.zhixue.modules.question.dto.QuestionPracticeStatRow;
 import com.yunshu.zhixue.modules.question.dto.QuestionRow;
 import com.yunshu.zhixue.modules.question.dto.QuestionStageDictRow;
@@ -317,4 +318,19 @@ public interface QuestionMapper extends BaseMapper<Question> {
             """)
     long countPortalWrongQuestion(@Param("studentId") Long studentId,
                                   @Param("questionId") Long questionId);
+
+    /** P-W02：错题本题目视图；保留历史资产，不按 question.status / delete_flag 过滤（03 A7）。 */
+    @Select("""
+            <script>
+            SELECT q.id, q.type, q.difficulty, q.content, q.answer, q.analysis,
+                   st.id AS stage_id, st.name AS stage_name,
+                   s.id AS subject_id, s.name AS subject_name
+              FROM question q
+              LEFT JOIN stage st ON st.id = q.stage_id
+              LEFT JOIN subject s ON s.id = st.subject_id
+             WHERE q.id IN
+               <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+            </script>
+            """)
+    List<PortalWrongBookQuestionRow> selectPortalWrongBookQuestions(@Param("ids") List<Long> ids);
 }

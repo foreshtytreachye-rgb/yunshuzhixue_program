@@ -138,7 +138,7 @@ export const http = {
   put<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
     return request<T>({ ...config, method: 'PUT', url, data })
   },
-  delete<T>(url: string, params?: Record<string, unknown>): Promise<T> {
-    return request<T>({ method: 'DELETE', url, params })
+  delete<T>(url: string, params?: Record<string, unknown>, config?: AxiosRequestConfig): Promise<T> {
+    return request<T>({ ...config, method: 'DELETE', url, params })
   }
 }
