@@ -8,9 +8,11 @@ import com.yunshu.zhixue.common.exception.BusinessException;
 import com.yunshu.zhixue.common.exception.ErrorCode;
 import com.yunshu.zhixue.common.response.PageResult;
 import com.yunshu.zhixue.modules.question.dto.QuestionAuditRequest;
+import com.yunshu.zhixue.modules.question.dto.QuestionBatchAuditRequest;
 import com.yunshu.zhixue.modules.question.dto.QuestionBatchIdsRequest;
 import com.yunshu.zhixue.modules.question.dto.QuestionBatchResult;
 import com.yunshu.zhixue.modules.question.dto.QuestionBatchStatusRequest;
+import com.yunshu.zhixue.modules.question.dto.QuestionFilterRequest;
 import com.yunshu.zhixue.modules.question.dto.QuestionDetailResponse;
 import com.yunshu.zhixue.modules.question.dto.QuestionOptionInput;
 import com.yunshu.zhixue.modules.question.dto.QuestionOptionResponse;
@@ -48,7 +50,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** 题库管理（A-Q01~A-Q11）。 */
+/** 题库管理（A-Q01~A-Q11、A-Q16）。 */
 @Service
 public class QuestionService {
 
@@ -63,6 +65,7 @@ public class QuestionService {
     private static final int STATUS_REJECTED = 5;
 
     private static final int MAX_BATCH = 100;
+    private static final int MAX_SCOPE = 1000;
     private static final String[] OPTION_KEYS = {"A", "B", "C", "D", "E", "F"};
 
     private final QuestionMapper questionMapper;
@@ -321,21 +324,125 @@ public class QuestionService {
 
     @Transactional
     public QuestionBatchResult batchStatus(QuestionBatchStatusRequest request) {
-        List<Long> ids = normalizeIds(request.ids());
-        List<Question> questions = questionMapper.selectBatchIds(ids);
-        if (questions.size() != ids.size()) {
-            throw new BusinessException(ErrorCode.NOT_FOUND, "部分题目不存在或已被删除");
-        }
-        int updated = 0;
-        int skipped = 0;
-        for (Question question : questions) {
-            if (applyStatus(question, request.action())) {
-                updated++;
-            } else {
-                skipped++;
+        if (request.ids() != null && !request.ids().isEmpty()) {
+            List<Long> ids = normalizeIds(request.ids());
+            List<Question> questions = questionMapper.selectBatchIds(ids);
+            if (questions.size() != ids.size()) {
+                throw new BusinessException(ErrorCode.NOT_FOUND, "部分题目不存在或已被删除");
             }
+            int updated = 0;
+            int skipped = 0;
+            for (Question question : questions) {
+                if (applyStatus(question, request.action())) {
+                    updated++;
+                } else {
+                    skipped++;
+                }
+            }
+            return new QuestionBatchResult(updated, skipped);
         }
-        return new QuestionBatchResult(updated, skipped);
+
+        int requiredStatus = "off".equals(request.action()) ? STATUS_PUBLISHED : STATUS_OFFLINE;
+        int targetStatus = "off".equals(request.action()) ? STATUS_OFFLINE : STATUS_PENDING;
+        List<Question> questions = resolveFilterScope(request.filter(), requiredStatus);
+        if (questions.isEmpty()) {
+            return new QuestionBatchResult(0, 0);
+        }
+        List<Long> ids = questions.stream().map(Question::getId).toList();
+        LambdaUpdateWrapper<Question> update = Wrappers.<Question>lambdaUpdate()
+                .in(Question::getId, ids)
+                .set(Question::getStatus, targetStatus)
+                .set(Question::getUpdatedAt, nowUtc());
+        if ("on".equals(request.action())) {
+            update.set(Question::getRejectReason, null);
+        }
+        questionMapper.update(null, update);
+        return new QuestionBatchResult(ids.size(), 0);
+    }
+
+    /* ---------------- A-Q16 批量审核 ---------------- */
+
+    @Transactional
+    public QuestionBatchResult batchAudit(QuestionBatchAuditRequest request) {
+        List<Question> questions;
+        if (request.ids() != null && !request.ids().isEmpty()) {
+            List<Long> ids = normalizeIds(request.ids());
+            questions = questionMapper.selectBatchIds(ids);
+            if (questions.size() != ids.size()) {
+                throw new BusinessException(ErrorCode.NOT_FOUND, "部分题目不存在或已被删除");
+            }
+        } else {
+            questions = resolveFilterScope(request.filter(), STATUS_PENDING);
+        }
+
+        List<Long> pendingIds = questions.stream()
+                .filter(question -> Objects.equals(question.getStatus(), STATUS_PENDING))
+                .map(Question::getId)
+                .toList();
+        int skipped = questions.size() - pendingIds.size();
+        if (pendingIds.isEmpty()) {
+            return new QuestionBatchResult(0, skipped);
+        }
+
+        LambdaUpdateWrapper<Question> update = Wrappers.<Question>lambdaUpdate()
+                .in(Question::getId, pendingIds)
+                .set(Question::getUpdatedAt, nowUtc());
+        if (Boolean.TRUE.equals(request.pass())) {
+            update.set(Question::getStatus, STATUS_PUBLISHED)
+                    .set(Question::getRejectReason, null);
+        } else {
+            String reason = trimToNull(request.rejectReason());
+            if (reason == null) {
+                throw new BusinessException(ErrorCode.PARAM_INVALID, "审核不通过时必须填写驳回原因");
+            }
+            if (reason.length() > 255) {
+                throw new BusinessException(ErrorCode.PARAM_INVALID, "驳回原因不能超过 255 个字符");
+            }
+            update.set(Question::getStatus, STATUS_REJECTED)
+                    .set(Question::getRejectReason, reason);
+        }
+        questionMapper.update(null, update);
+        return new QuestionBatchResult(pendingIds.size(), skipped);
+    }
+
+    /** 按筛选范围取题目；状态由具体操作强制，避免与前端状态筛选冲突。 */
+    private List<Question> resolveFilterScope(QuestionFilterRequest filter, int requiredStatus) {
+        if (filter == null) {
+            throw new BusinessException(ErrorCode.PARAM_INVALID, "请选择题目或筛选范围");
+        }
+        String keyword = validateFilter(filter);
+        long count = questionMapper.countByScope(keyword, filter.subjectId(), filter.stageId(),
+                filter.type(), filter.difficulty(), requiredStatus);
+        if (count == 0) {
+            return List.of();
+        }
+        if (count > MAX_SCOPE) {
+            throw new BusinessException(ErrorCode.PARAM_INVALID,
+                    "单次最多处理 " + MAX_SCOPE + " 道题目，请缩小筛选范围");
+        }
+        List<Long> ids = questionMapper.selectIdsByScope(keyword, filter.subjectId(), filter.stageId(),
+                filter.type(), filter.difficulty(), requiredStatus, MAX_SCOPE);
+        return ids.isEmpty() ? List.of() : questionMapper.selectBatchIds(ids);
+    }
+
+    private String validateFilter(QuestionFilterRequest filter) {
+        String keyword = trimToNull(filter.keyword());
+        if (keyword != null && keyword.length() > 100) {
+            throw new BusinessException(ErrorCode.PARAM_INVALID, "关键词不能超过 100 个字符");
+        }
+        if (filter.subjectId() != null && filter.subjectId() <= 0) {
+            throw new BusinessException(ErrorCode.PARAM_INVALID, "学科 ID 不合法");
+        }
+        if (filter.stageId() != null && filter.stageId() <= 0) {
+            throw new BusinessException(ErrorCode.PARAM_INVALID, "阶段 ID 不合法");
+        }
+        if (filter.type() != null && (filter.type() < TYPE_SINGLE || filter.type() > TYPE_SHORT)) {
+            throw new BusinessException(ErrorCode.PARAM_INVALID, "题型不合法");
+        }
+        if (filter.difficulty() != null && (filter.difficulty() < 1 || filter.difficulty() > 3)) {
+            throw new BusinessException(ErrorCode.PARAM_INVALID, "难度不合法");
+        }
+        return keyword;
     }
 
     /* ---------------- A-Q11 批量删除 ---------------- */

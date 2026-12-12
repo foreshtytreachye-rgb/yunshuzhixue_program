@@ -4,6 +4,7 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -62,6 +63,12 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/portal/v1/auth/**", "/api/portal/v1/settings").permitAll()
+                        // 题库中心公开浏览（D4-2）：答案与解析由 Controller 按登录态裁剪
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/portal/v1/subjects",
+                                "/api/portal/v1/subjects/*/stages",
+                                "/api/portal/v1/questions",
+                                "/api/portal/v1/questions/*").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(handler -> handler
                         .authenticationEntryPoint(entryPoint)

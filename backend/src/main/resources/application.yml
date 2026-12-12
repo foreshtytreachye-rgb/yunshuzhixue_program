@@ -54,6 +54,12 @@ app:
   storage:
     minio:
       bucket: ${MINIO_BUCKET:yszx}
+  # AI 能力（02 D15）：OpenAI 兼容协议；base-url 需含版本路径，如 https://api.deepseek.com/v1
+  ai:
+    base-url: ${AI_BASE_URL:}
+    model: ${AI_MODEL:}
+    api-key: ${AI_API_KEY:}
+    timeout: ${AI_TIMEOUT:40s}
 
 logging:
   level:

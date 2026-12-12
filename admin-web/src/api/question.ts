@@ -91,6 +91,22 @@ export interface QuestionBatchResult {
   skippedCount: number
 }
 
+/** A-Q10/A-Q16 筛选范围（不含状态，由操作强制目标状态）。 */
+export interface QuestionFilter {
+  keyword?: string
+  subjectId?: number
+  stageId?: number
+  type?: number
+  difficulty?: number
+}
+
+export interface QuestionBatchAuditPayload {
+  ids?: number[]
+  filter?: QuestionFilter
+  pass: boolean
+  rejectReason?: string
+}
+
 /** A-Q12 导入预览 */
 export interface QuestionImportWarning {
   row: number
@@ -152,6 +168,28 @@ export function resubmitQuestion(id: number): Promise<void> {
 
 export function batchChangeQuestionStatus(ids: number[], action: 'on' | 'off'): Promise<QuestionBatchResult> {
   return http.post<QuestionBatchResult>('/questions/batch-status', { ids, action })
+}
+
+/** A-Q10 按筛选范围批量上架/下架（跨页，一键操作）。 */
+export function batchChangeQuestionStatusByFilter(
+  filter: QuestionFilter,
+  action: 'on' | 'off'
+): Promise<QuestionBatchResult> {
+  return http.post<QuestionBatchResult>('/questions/batch-status', { filter, action })
+}
+
+/** A-Q16 批量审核：ids 用于勾选行，filter 用于一键按筛选范围跨页处理。 */
+export function batchAuditQuestions(payload: QuestionBatchAuditPayload): Promise<QuestionBatchResult> {
+  return http.post<QuestionBatchResult>('/questions/batch-audit', payload)
+}
+
+/** 一键操作前预取当前筛选下的目标状态数量。 */
+export async function fetchFilteredQuestionTotal(
+  filter: QuestionFilter,
+  status: number
+): Promise<number> {
+  const data = await fetchQuestions({ ...filter, status, page: 1, pageSize: 1 })
+  return data.total
 }
 
 export function batchDeleteQuestions(ids: number[]): Promise<void> {

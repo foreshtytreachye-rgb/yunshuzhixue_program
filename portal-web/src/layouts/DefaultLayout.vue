@@ -32,6 +32,9 @@ watch(
   }
 )
 
+/** 刷题练习等沉浸式页面隐藏全站导航与页脚，由页面自带顶部栏。 */
+const immersive = computed(() => Boolean(route.meta.immersive))
+
 const activeMenu = computed(() => {
   const name = String(route.name ?? '')
   if (name === 'home') return 'home'
@@ -85,7 +88,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="portal-shell">
-    <header class="p-nav">
+    <header v-if="!immersive" class="p-nav">
       <div class="container p-nav-inner">
         <router-link class="brand" to="/" aria-label="返回首页">
           <img
@@ -169,7 +172,7 @@ onBeforeUnmount(() => {
       <router-view />
     </main>
 
-    <footer class="p-footer">
+    <footer v-if="!immersive" class="p-footer">
       <div class="container">
         <div class="footer-grid">
           <div class="footer-brand">

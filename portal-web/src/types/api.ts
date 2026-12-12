@@ -92,3 +92,170 @@ export interface PortalLearningOverview {
   todayCount: number
   guideFinished: boolean
 }
+
+/** 学员端路线摘要（P-R01 学科节点内的路线 Tab） */
+export interface PortalRouteSummary {
+  id: number
+  name: string
+  targetEducation: string | null
+  description: string | null
+  courseCount: number
+  completedCourseCount: number
+  progress: number
+  lastCompletedAt: string | null
+}
+
+/** 学员端学科节点（P-R01，含 routeCount=0 的学科） */
+export interface PortalRouteSubjectNode {
+  subjectId: number
+  subjectName: string
+  subjectIcon: string
+  routeCount: number
+  courseCount: number
+  completedCourseCount: number
+  progress: number
+  routes: PortalRouteSummary[]
+}
+
+/** 学员端路线课程（P-R02，按 sortOrder 升序） */
+export interface PortalRouteCourse {
+  routeCourseId: number
+  courseId: number
+  name: string
+  bvid: string | null
+  durationMinutes: number
+  source: number
+  coverUrl: string | null
+  completed: boolean
+  sortOrder: number
+}
+
+/** 学员端路线详情（P-R02） */
+export interface PortalRouteDetail {
+  id: number
+  name: string
+  subjectId: number
+  targetEducation: string | null
+  description: string | null
+  courses: PortalRouteCourse[]
+}
+
+/** 学员端路线最新进度（P-R03 响应） */
+export interface PortalRouteProgress {
+  courseCount: number
+  completedCourseCount: number
+  progress: number
+}
+
+/** 题库学科（P-B01，D4-27） */
+export interface PortalSubject {
+  id: number
+  name: string
+  description: string | null
+  icon: string
+  themeColor: string | null
+  stageCount: number
+  sortOrder: number | null
+}
+
+/** 题库阶段（P-B02，D4-27） */
+export interface PortalStage {
+  id: number
+  name: string
+  icon: string | null
+  questionCount: number
+  sortOrder: number | null
+}
+
+/** 题目选项 */
+export interface PortalQuestionOption {
+  key: string
+  text: string
+}
+
+/** 题库题目卡片（P-B03） */
+export interface PortalQuestionListItem {
+  id: number
+  type: number
+  difficulty: number
+  content: string
+  subjectName: string
+  stageName: string
+  tags: string | null
+  doneCount: number
+  accuracyRate: number
+}
+
+/** 题库题目详情（P-B04，未登录不返回 answer/analysis） */
+export interface PortalQuestionDetail {
+  id: number
+  type: number
+  difficulty: number
+  content: string
+  subjectId: number
+  subjectName: string
+  stageId: number
+  stageName: string
+  tags: string | null
+  options: PortalQuestionOption[]
+  answer: string | null
+  analysis: string | null
+  inWrongBook: boolean
+}
+
+/** 刷题题卡（P-P01，不含答案与解析） */
+export interface PortalPracticeQuestion {
+  id: number
+  type: number
+  difficulty: number
+  content: string
+  options: PortalQuestionOption[]
+  subjectName: string
+  stageName: string
+  tags: string | null
+}
+
+/** 开始练习入参（P-P01） */
+export interface PortalPracticeStartRequest {
+  source: 'question' | 'subject' | 'wrong_redo'
+  questionId?: number
+  subjectId?: number
+  stageId?: number
+  type?: number
+  difficulty?: number
+  count?: number
+  mode?: number
+  practiceId?: string
+}
+
+/** 开始练习响应（P-P01） */
+export interface PortalPracticeStartResponse {
+  practiceId: string | null
+  title: string
+  questions: PortalPracticeQuestion[]
+}
+
+/** 简答批改明细（P-P02） */
+export interface PortalPracticeAiFeedback {
+  score: number
+  feedback: string
+  keyPoints: string[]
+  reference: string | null
+}
+
+/** 单题判分结果（P-P02） */
+export interface PortalPracticeResult {
+  questionId: number
+  type: number
+  isCorrect: boolean
+  score: number
+  answer: string | null
+  analysis: string | null
+  aiFeedback: PortalPracticeAiFeedback | null
+  degraded: boolean
+}
+
+/** 提交作答响应（P-P02） */
+export interface PortalPracticeSubmitResponse {
+  results: PortalPracticeResult[]
+}

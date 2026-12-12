@@ -2,6 +2,7 @@ package com.yunshu.zhixue.modules.route.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.yunshu.zhixue.modules.route.dto.CourseCandidateRow;
+import com.yunshu.zhixue.modules.route.dto.PortalRouteCourseRow;
 import com.yunshu.zhixue.modules.route.dto.RouteCourseRow;
 import com.yunshu.zhixue.modules.route.dto.RouteSubjectLinkRow;
 import com.yunshu.zhixue.modules.route.entity.RouteCourse;
@@ -85,6 +86,29 @@ public interface RouteCourseMapper extends BaseMapper<RouteCourse> {
 
     @Select("SELECT course_id, subject_id FROM course_subject WHERE delete_flag = 0")
     List<RouteSubjectLinkRow> selectActiveCourseSubjectLinks();
+
+    /** P-R01：一次取出全部生效路线的课程（含路线课程 id、来源与封面）。 */
+    @Select("""
+            SELECT rc.id AS route_course_id, rc.route_id, c.id AS course_id, c.name,
+                   c.bvid, c.duration_minutes, c.source, c.cover_url, rc.sort_order
+              FROM route_course rc
+              JOIN course c ON c.id = rc.course_id AND c.delete_flag = 0
+             WHERE rc.delete_flag = 0
+             ORDER BY rc.route_id, rc.sort_order, rc.course_id
+            """)
+    List<PortalRouteCourseRow> selectPortalActiveCourses();
+
+    /** P-R02：单条路线的生效课程，按学习顺序返回。 */
+    @Select("""
+            SELECT rc.id AS route_course_id, rc.route_id, c.id AS course_id, c.name,
+                   c.bvid, c.duration_minutes, c.source, c.cover_url, rc.sort_order
+              FROM route_course rc
+              JOIN course c ON c.id = rc.course_id AND c.delete_flag = 0
+             WHERE rc.delete_flag = 0
+               AND rc.route_id = #{routeId}
+             ORDER BY rc.sort_order, rc.course_id
+            """)
+    List<PortalRouteCourseRow> selectPortalActiveByRoute(@Param("routeId") Long routeId);
 
     @Select("""
             <script>

@@ -18,6 +18,22 @@ import {
   type TokenPair
 } from '@/utils/token'
 
+/** 从访问令牌解析学员 id（sub），用于资料尚未加载时的本地标记归属。 */
+function studentIdFromToken(token: string | null): number {
+  if (!token) return 0
+  try {
+    const part = token.split('.')[1]
+    if (!part) return 0
+    const normalized = part.replace(/-/g, '+').replace(/_/g, '/')
+    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=')
+    const payload = JSON.parse(atob(padded)) as { sub?: unknown }
+    const id = Number(payload.sub)
+    return Number.isInteger(id) && id > 0 ? id : 0
+  } catch {
+    return 0
+  }
+}
+
 export const useUserStore = defineStore('user', {
   state: () => ({
     accessToken: getAccessToken(),
@@ -29,7 +45,8 @@ export const useUserStore = defineStore('user', {
     isLoggedIn: (state) => Boolean(state.accessToken),
     displayName: (state) => state.profile?.nickname?.trim() || '学员',
     avatarUrl: (state) => state.profile?.avatar || '',
-    studyDays: (state) => state.profile?.study.totalDays ?? 0
+    studyDays: (state) => state.profile?.study.totalDays ?? 0,
+    studentId: (state) => state.profile?.id ?? studentIdFromToken(state.accessToken)
   },
   actions: {
     applyTokens(tokens: TokenPair, remember?: boolean): void {

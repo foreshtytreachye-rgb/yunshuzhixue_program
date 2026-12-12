@@ -40,7 +40,7 @@ const routes: RouteRecordRaw[] = [
         path: 'practice',
         name: 'practice',
         component: () => import('@/views/practice/PracticeView.vue'),
-        meta: { title: '刷题练习', requiresAuth: true }
+        meta: { title: '刷题练习', requiresAuth: true, immersive: true }
       },
       {
         path: 'mistakes',
@@ -52,7 +52,7 @@ const routes: RouteRecordRaw[] = [
         path: 'routes',
         name: 'routes',
         component: () => import('@/views/routes/RoutesView.vue'),
-        meta: { title: '学习路线', public: true }
+        meta: { title: '学习路线', requiresAuth: true }
       },
       {
         path: 'interview',

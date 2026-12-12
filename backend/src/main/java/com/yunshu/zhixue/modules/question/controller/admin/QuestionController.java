@@ -3,6 +3,7 @@ package com.yunshu.zhixue.modules.question.controller.admin;
 import com.yunshu.zhixue.common.response.ApiResponse;
 import com.yunshu.zhixue.common.response.PageResult;
 import com.yunshu.zhixue.modules.question.dto.QuestionAuditRequest;
+import com.yunshu.zhixue.modules.question.dto.QuestionBatchAuditRequest;
 import com.yunshu.zhixue.modules.question.dto.QuestionBatchIdsRequest;
 import com.yunshu.zhixue.modules.question.dto.QuestionBatchResult;
 import com.yunshu.zhixue.modules.question.dto.QuestionBatchStatusRequest;
@@ -136,6 +137,14 @@ public class QuestionController {
     public ApiResponse<QuestionBatchResult> batchStatus(
             @Valid @RequestBody QuestionBatchStatusRequest request) {
         return ApiResponse.ok(questionService.batchStatus(request));
+    }
+
+    @PostMapping("/batch-audit")
+    @RequirePermission("question:audit")
+    @OperationLogRecord(action = "修改", targetType = "题目", targetName = "'批量审核'")
+    public ApiResponse<QuestionBatchResult> batchAudit(
+            @Valid @RequestBody QuestionBatchAuditRequest request) {
+        return ApiResponse.ok(questionService.batchAudit(request));
     }
 
     @PostMapping("/batch-delete")

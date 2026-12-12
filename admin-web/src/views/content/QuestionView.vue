@@ -16,7 +16,9 @@ import { ApiError } from '@/api/request'
 import type { FileErrorItem } from '@/types/api'
 import {
   auditQuestion,
+  batchAuditQuestions,
   batchChangeQuestionStatus,
+  batchChangeQuestionStatusByFilter,
   batchDeleteQuestions,
   changeQuestionStatus,
   confirmQuestionImport,
@@ -24,6 +26,7 @@ import {
   deleteQuestion,
   downloadQuestionTemplate,
   exportQuestions,
+  fetchFilteredQuestionTotal,
   fetchQuestionDetail,
   fetchQuestions,
   fetchQuestionStats,
@@ -31,6 +34,7 @@ import {
   resubmitQuestion,
   updateQuestion,
   type QuestionDetail,
+  type QuestionFilter,
   type QuestionImportPreview,
   type QuestionOptionInput,
   type QuestionPayload,
@@ -320,6 +324,136 @@ async function batchDelete(): Promise<void> {
     await reloadAll()
   } catch {
     // 拦截器已提示
+  }
+}
+
+const MAX_ONE_CLICK_SCOPE = 1000
+const oneClickAuditing = ref(false)
+const oneClickOfflining = ref(false)
+
+const batchAuditVisible = ref(false)
+const batchAuditPass = ref(true)
+const batchAuditReason = ref('')
+const batchAuditSubmitting = ref(false)
+const selectedPendingCount = computed(
+  () => selectedRows.value.filter((row) => row.status === 3).length
+)
+
+/** 当前筛选条件（不含状态：一键操作由后端强制目标状态）。 */
+function buildFilter(): QuestionFilter {
+  return {
+    keyword: filters.keyword.trim() || undefined,
+    stageId: filters.stageId === '' ? undefined : filters.stageId,
+    type: filters.type === '' ? undefined : filters.type,
+    difficulty: filters.difficulty === '' ? undefined : filters.difficulty
+  }
+}
+
+async function oneClickAudit(): Promise<void> {
+  oneClickAuditing.value = true
+  try {
+    const filter = buildFilter()
+    const total = await fetchFilteredQuestionTotal(filter, 3)
+    if (!total) {
+      ElMessage.info('当前筛选下没有待审核题目')
+      return
+    }
+    if (total > MAX_ONE_CLICK_SCOPE) {
+      ElMessage.warning(`当前筛选下有 ${total} 道待审核题目，单次最多处理 ${MAX_ONE_CLICK_SCOPE} 道，请缩小筛选范围`)
+      return
+    }
+    try {
+      await ElMessageBox.confirm(
+        `当前筛选下共有 ${total} 道待审核题目，将全部审核通过并上架。状态筛选不参与本次操作。`,
+        '一键审核',
+        {
+          type: 'warning',
+          confirmButtonText: `全部通过（${total} 道）`,
+          cancelButtonText: '取消'
+        }
+      )
+    } catch {
+      return
+    }
+    const result = await batchAuditQuestions({ filter, pass: true })
+    const skipped = result.skippedCount ? `，跳过 ${result.skippedCount} 道` : ''
+    ElMessage.success(`已审核通过 ${result.updatedCount} 道题目${skipped}`)
+    await reloadAll()
+  } catch {
+    // 拦截器已提示
+  } finally {
+    oneClickAuditing.value = false
+  }
+}
+
+async function oneClickOffline(): Promise<void> {
+  oneClickOfflining.value = true
+  try {
+    const filter = buildFilter()
+    const total = await fetchFilteredQuestionTotal(filter, 1)
+    if (!total) {
+      ElMessage.info('当前筛选下没有已上架题目')
+      return
+    }
+    if (total > MAX_ONE_CLICK_SCOPE) {
+      ElMessage.warning(`当前筛选下有 ${total} 道已上架题目，单次最多处理 ${MAX_ONE_CLICK_SCOPE} 道，请缩小筛选范围`)
+      return
+    }
+    try {
+      await ElMessageBox.confirm(
+        `当前筛选下共有 ${total} 道已上架题目，将全部下架。状态筛选不参与本次操作。`,
+        '一键下架',
+        {
+          type: 'warning',
+          confirmButtonText: `全部下架（${total} 道）`,
+          cancelButtonText: '取消'
+        }
+      )
+    } catch {
+      return
+    }
+    const result = await batchChangeQuestionStatusByFilter(filter, 'off')
+    ElMessage.success(`已下架 ${result.updatedCount} 道题目`)
+    await reloadAll()
+  } catch {
+    // 拦截器已提示
+  } finally {
+    oneClickOfflining.value = false
+  }
+}
+
+function openBatchAudit(): void {
+  if (!selectedRows.value.length) return
+  if (!selectedPendingCount.value) {
+    ElMessage.warning('选中的题目中没有待审核题目')
+    return
+  }
+  batchAuditPass.value = true
+  batchAuditReason.value = ''
+  batchAuditVisible.value = true
+}
+
+async function submitBatchAudit(): Promise<void> {
+  if (!selectedRows.value.length) return
+  if (!batchAuditPass.value && !batchAuditReason.value.trim()) {
+    ElMessage.warning('请填写驳回原因')
+    return
+  }
+  batchAuditSubmitting.value = true
+  try {
+    const result = await batchAuditQuestions({
+      ids: selectedRows.value.map((row) => row.id),
+      pass: batchAuditPass.value,
+      rejectReason: batchAuditPass.value ? undefined : batchAuditReason.value.trim()
+    })
+    const skipped = result.skippedCount ? `，跳过 ${result.skippedCount} 道` : ''
+    ElMessage.success(`已审核 ${result.updatedCount} 道题目${skipped}`)
+    batchAuditVisible.value = false
+    await reloadAll()
+  } catch {
+    // 拦截器已提示
+  } finally {
+    batchAuditSubmitting.value = false
   }
 }
 
@@ -685,6 +819,24 @@ onMounted(() => {
         <el-option v-for="status in STATUS_OPTIONS" :key="status" :label="STATUS_META[status].label" :value="status" />
       </el-select>
       <template #actions>
+        <el-button
+          v-permission="'question:audit'"
+          type="success"
+          plain
+          icon="Check"
+          :loading="oneClickAuditing"
+          title="将当前筛选下全部待审核题目审核通过"
+          @click="oneClickAudit"
+        >一键审核</el-button>
+        <el-button
+          v-permission="'question:edit'"
+          type="warning"
+          plain
+          icon="ArrowDown"
+          :loading="oneClickOfflining"
+          title="将当前筛选下全部已上架题目下架"
+          @click="oneClickOffline"
+        >一键下架</el-button>
         <el-button v-permission="'question:import'" icon="Upload" @click="openImport">导入 Excel</el-button>
         <el-button v-permission="'question:export'" icon="Download" :loading="exporting" @click="handleExport">
           导出 Excel
@@ -705,6 +857,14 @@ onMounted(() => {
     >
       <div v-if="selectedRows.length" class="bulk-bar">
         <span>已选择 <b>{{ selectedRows.length }}</b> 道题目</span>
+        <el-button
+          v-permission="'question:audit'"
+          size="small"
+          type="success"
+          plain
+          icon="Check"
+          @click="openBatchAudit"
+        >批量审核</el-button>
         <el-button v-permission="'question:edit'" size="small" icon="ArrowUp" @click="batchStatus('on')">
           批量上架
         </el-button>
@@ -924,6 +1084,37 @@ onMounted(() => {
       <template #footer>
         <el-button @click="rejectVisible = false">取消</el-button>
         <el-button type="danger" :loading="rejecting" @click="confirmReject">确认驳回</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 批量审核 -->
+    <el-dialog v-model="batchAuditVisible" title="批量审核" width="480px">
+      <div class="batch-audit-summary">
+        已选择 <b>{{ selectedRows.length }}</b> 道题目，其中
+        <b>{{ selectedPendingCount }}</b> 道待审核；非待审核题目会被跳过。
+      </div>
+      <el-radio-group v-model="batchAuditPass" class="batch-audit-mode">
+        <el-radio :value="true">审核通过</el-radio>
+        <el-radio :value="false">审核不通过</el-radio>
+      </el-radio-group>
+      <el-input
+        v-if="!batchAuditPass"
+        v-model="batchAuditReason"
+        type="textarea"
+        :rows="3"
+        maxlength="255"
+        show-word-limit
+        placeholder="请填写统一驳回原因（必填）"
+      />
+      <template #footer>
+        <el-button @click="batchAuditVisible = false">取消</el-button>
+        <el-button
+          :type="batchAuditPass ? 'success' : 'danger'"
+          :loading="batchAuditSubmitting"
+          @click="submitBatchAudit"
+        >
+          {{ batchAuditPass ? '确认通过' : '确认驳回' }}
+        </el-button>
       </template>
     </el-dialog>
 
@@ -1345,5 +1536,23 @@ onMounted(() => {
   flex-direction: column;
   gap: 8px;
   margin-bottom: 12px;
+}
+
+.batch-audit-summary {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--ys-text-2, #475569);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.batch-audit-summary b {
+  color: var(--ys-text-1, #0f172a);
+}
+
+.batch-audit-mode {
+  margin-bottom: 14px;
 }
 </style>
