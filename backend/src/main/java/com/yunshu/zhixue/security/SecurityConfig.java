@@ -1,5 +1,6 @@
 package com.yunshu.zhixue.security;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -62,6 +63,8 @@ public class SecurityConfig {
                 .logout(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // SSE / 异步请求完成后的二次分派不再重复认证（初始请求已认证）
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                         .requestMatchers("/api/portal/v1/auth/**", "/api/portal/v1/settings").permitAll()
                         // 题库中心公开浏览（D4-2）：答案与解析由 Controller 按登录态裁剪
                         .requestMatchers(HttpMethod.GET,

@@ -64,7 +64,7 @@ const routes: RouteRecordRaw[] = [
         path: 'interview/session',
         name: 'interview-session',
         component: () => import('@/views/interview/InterviewSessionView.vue'),
-        meta: { title: '模拟面试', requiresAuth: true }
+        meta: { title: '模拟面试', requiresAuth: true, immersive: true }
       },
       {
         path: 'interview/report/:id',

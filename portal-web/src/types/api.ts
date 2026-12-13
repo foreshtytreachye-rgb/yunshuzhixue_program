@@ -308,3 +308,147 @@ export interface PortalWrongBookQuery {
   page?: number
   pageSize?: number
 }
+
+/** AI 面试方向（P-I01） */
+export interface PortalInterviewSubject {
+  subjectId: number
+  subjectName: string
+}
+
+/** AI 面试配置（P-I01） */
+export interface PortalInterviewConfig {
+  subjects: PortalInterviewSubject[]
+  difficulties: number[]
+  questionCountOptions: number[]
+  defaultCount: number
+  remainingCount: number
+  timeoutMinutes: number
+}
+
+/** 发起面试响应（P-I02）：开场白 + 主问题总数，题目在对话中逐轮下发 */
+export interface PortalInterviewStartResponse {
+  sessionId: string
+  opening: string
+  questionCount: number
+}
+
+/** 一轮对话入参（P-I03） */
+export interface PortalInterviewAnswerRequest {
+  studentAnswer: string
+  durationSeconds?: number | null
+}
+
+/** 下一轮问题（追问或主问题） */
+export interface PortalInterviewTurnQuestion {
+  type: 'follow_up' | 'main'
+  order: number | null
+  questionId: number | null
+  content: string
+  source: string | null
+}
+
+/** SSE next 事件（P-I03） */
+export interface PortalInterviewTurnResponse {
+  action: 'follow_up' | 'main' | 'closing'
+  reply: string
+  question: PortalInterviewTurnQuestion | null
+  answeredMain: number
+  questionCount: number
+  completed: boolean
+  degraded: boolean
+}
+
+/** 完整对话单轮（P-I05 回放） */
+export interface PortalInterviewTranscriptTurn {
+  role: 'ai' | 'user'
+  type: string
+  content: string
+  mainOrder: number | null
+  questionId: number | null
+  source: string | null
+  durationSeconds: number | null
+  time: string | null
+}
+
+/** 结束面试响应（P-I04） */
+export interface PortalInterviewFinishResponse {
+  reportId: number
+  overallScore: number
+}
+
+/** 报告六维能力 */
+export interface PortalInterviewDimension {
+  key: string
+  name: string
+  score: number
+}
+
+export interface PortalInterviewStrength {
+  name: string
+  text: string
+}
+
+export interface PortalInterviewWeakness {
+  name: string
+  problem: string
+  advice: string
+}
+
+export interface PortalInterviewImproveCard {
+  icon: string
+  title: string
+  text: string
+}
+
+export interface PortalInterviewQuestionReview {
+  order: number
+  questionText: string
+  studentAnswer: string | null
+  score: number
+  feedback: string | null
+}
+
+/** 面试报告详情（P-I05） */
+export interface PortalInterviewReport {
+  reportId: number
+  recordId: number
+  subjectId: number | null
+  subjectName: string | null
+  difficulty: number
+  questionCount: number
+  overallScore: number
+  totalDuration: number | null
+  completedAt: string | null
+  trendDelta: number | null
+  dimensions: PortalInterviewDimension[]
+  strengths: PortalInterviewStrength[]
+  weaknesses: PortalInterviewWeakness[]
+  suggestions: string[]
+  improveCards: PortalInterviewImproveCard[]
+  questionReviews: PortalInterviewQuestionReview[]
+  transcript: PortalInterviewTranscriptTurn[]
+  aiCoverage: number
+  degraded: boolean
+}
+
+/** 面试记录项（P-I07） */
+export interface PortalInterviewRecordItem {
+  recordId: number
+  reportId: number | null
+  subjectId: number | null
+  subjectName: string | null
+  difficulty: number
+  questionCount: number
+  overallScore: number | null
+  totalDuration: number | null
+  completedAt: string | null
+  hasReport: boolean
+}
+
+/** 面试统计（P-I08） */
+export interface PortalInterviewStats {
+  interviewTotal: number
+  avgScore: number
+  maxScore: number
+  totalDuration: number
+}

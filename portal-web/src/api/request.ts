@@ -47,7 +47,7 @@ instance.interceptors.request.use((config) => {
 let refreshPromise: Promise<boolean> | null = null
 
 /** 使用刷新令牌换取新双令牌；并发 401 共享同一次刷新，且不改变「记住我」的存储位置。 */
-async function refreshSession(): Promise<boolean> {
+export async function refreshSession(): Promise<boolean> {
   if (refreshPromise) return refreshPromise
   const refreshToken = getRefreshToken()
   if (!refreshToken) return false

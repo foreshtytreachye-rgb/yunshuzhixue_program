@@ -9,6 +9,8 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
+import java.util.List;
+
 @Mapper
 public interface InterviewQuestionMapper extends BaseMapper<InterviewQuestion> {
 
@@ -46,4 +48,16 @@ public interface InterviewQuestionMapper extends BaseMapper<InterviewQuestion> {
     /** 操作日志用：不过滤逻辑删除，返回题干（调用方截断）。 */
     @Select("SELECT LEFT(content, 80) FROM interview_question WHERE id = #{id}")
     String selectContentIncludingDeleted(@Param("id") Long id);
+
+    /** P-I02 出题：按学科 + 难度随机抽取已上架面试题。 */
+    @Select("""
+            SELECT * FROM interview_question
+             WHERE subject_id = #{subjectId} AND difficulty = #{difficulty}
+               AND status = 1 AND delete_flag = 0
+             ORDER BY RAND()
+             LIMIT #{limit}
+            """)
+    List<InterviewQuestion> selectRandomPublished(@Param("subjectId") Long subjectId,
+                                                  @Param("difficulty") Integer difficulty,
+                                                  @Param("limit") int limit);
 }
