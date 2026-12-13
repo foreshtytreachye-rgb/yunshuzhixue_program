@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import {
   ElMessage,
   ElMessageBox,
@@ -29,6 +30,9 @@ import {
 } from '@/api/route'
 
 const EDUCATION_OPTIONS = ['大专及以上', '本科及以上', '硕士及以上', '不限']
+
+const routeQuery = useRoute()
+const router = useRouter()
 
 const loading = ref(false)
 const routes = ref<RouteCard[]>([])
@@ -488,9 +492,13 @@ async function openPreview(route: RouteCard): Promise<void> {
   }
 }
 
-onMounted(() => {
-  void loadList()
-  void loadSubjects()
+onMounted(async () => {
+  await Promise.all([loadList(), loadSubjects()])
+  // 数据看板「创建新路线」快捷操作：进入本页后自动打开新建弹窗
+  if (routeQuery.query.create === '1') {
+    openCreate()
+    void router.replace({ query: {} })
+  }
 })
 </script>
 
